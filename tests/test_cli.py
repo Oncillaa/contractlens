@@ -58,6 +58,32 @@ class Cli(unittest.TestCase):
                 self.assertNotIn("Traceback",r.stderr)
                 self.assertFalse(r.stdout)
 
+    def test_decimal_precision_loss_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            good = Path(td)/"good.json"
+            bad = Path(td)/"bad.json"
+            good.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.1}')
+            bad.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.10000000000000001}')
+            self.assertEqual(run(good, good).returncode, 0)
+            result = run(good, bad)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("precision loss", result.stderr)
+            self.assertFalse(result.stdout)
+
+    def test_exact_integral_exponent_and_decimal_forms(self):
+        with tempfile.TemporaryDirectory() as td:
+            a = Path(td)/"before.json"
+            b = Path(td)/"after.json"
+            template = '{"openapi":"3.1.0","paths":{"/x":{"post":{"requestBody":{"content":{"application/json":{"schema":{"maximum":NUMBER}}}},"responses":{"200":{"description":"ok"}}}}}}'
+            a.write_text(template.replace('NUMBER','1e23'))
+            b.write_text(template.replace('NUMBER','99999999999999991611392'))
+            self.assertEqual(run(a,b).returncode,1)
+            b.write_text(template.replace('NUMBER','100000000000000000000000'))
+            self.assertEqual(run(a,b).returncode,0)
+            a.write_text(template.replace('NUMBER','9007199254740993.0'))
+            b.write_text(template.replace('NUMBER','9007199254740992.0'))
+            self.assertEqual(run(a,b).returncode,1)
+
     def test_byte_budget(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/"large.json"

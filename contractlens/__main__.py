@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import sys
 import unicodedata
@@ -21,9 +22,21 @@ def load(path):
         return out
 
     def numeric(s):
+        if len(s) > 512:
+            raise InputError("numeric literal exceeds precision budget")
         val = float(s)
         if not math.isfinite(val):
             raise InputError("nonfinite numeric literal")
+        # Do not silently round two different JSON decimals into the same float.
+        try:
+            exact = Decimal(s)
+            if exact == exact.to_integral_value():
+                # Integral exponent/decimal syntax is still the exact JSON integer value.
+                return int(exact)
+            if exact != Decimal(str(val)):
+                raise InputError("decimal numeric literal cannot be compared without precision loss")
+        except InvalidOperation:
+            raise InputError("invalid decimal numeric literal") from None
         return val
     try:
         p = Path(path)

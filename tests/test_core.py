@@ -48,6 +48,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(levels({"enum":[1,{"n":[2.0]}]}, {"enum":[1.0,{"n":[2]}]}), [])
         self.assertEqual(levels({"enum":[True]}, {"enum":[1]}), ["breaking"])
 
+    def test_opaque_keywords_json_boolean_equality(self):
+        self.assertEqual(levels({"const":True},{"const":1}), ["review"])
+        self.assertEqual(levels({"allOf":[{"properties":{"x":{"const":True}}}]}, {"allOf":[{"properties":{"x":{"const":1}}}]}), ["review"])
+        self.assertEqual(levels({"const":1},{"const":1.0}), [])
+
     def test_exclusive_bounds_cross_dialects(self):
         self.assertEqual(levels({"minimum":3},{"exclusiveMinimum":3}), ["breaking"])
         self.assertEqual(levels({"minimum":3},{"minimum":3,"exclusiveMinimum":2}), [])

@@ -64,7 +64,7 @@ Designed for single-document OpenAPI **3.0.x / 3.1.x** JSON. Checks route+method
 - A tighter bound might be redundant under an enum, an API might already reject undocumented data, and a tolerant client might ignore new outputs. Individual rules flag risks, not mathematical proof about the accepted value sets or deployed traffic.
 - Changed patterns, formats, composition and other unmodeled schema keywords are flagged for **review**, not interpreted. A reference inside an opaque keyword can require review even when the visible text is unchanged. Indirect changes inside unsupported structures (e.g. response headers and callbacks) are not tracked.
 - Read-only/write-only flags apply directionally to declared properties. Additions/removals of declared properties trigger review because open objects, strict decoders and generated code behave differently. Server defaults, annotations and SDK implementation details cannot be inferred. No route rename guessing, API calls, YAML, 3.2, or full OpenAPI meta-schema validation.
-- Inputs are capped at 8 MiB each; reference depth, schema nesting and traversal are bounded. External refs are never fetched; unresolved references on compared fields or operations trigger review. Use self-contained exports for best coverage.
+- Integral decimal/exponent literals are parsed as exact integers. Nonintegral decimal literals that would silently lose precision when parsed as a float are rejected (exit 2). Inputs are capped at 8 MiB each; reference depth, schema nesting and traversal are bounded. External refs are never fetched; unresolved references on compared fields or operations trigger review. Use self-contained exports for best coverage.
 
 ## Check the implementation
 

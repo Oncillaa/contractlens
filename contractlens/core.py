@@ -145,7 +145,7 @@ class Inspector:
                 continue
             # Refs inside an opaque keyword can point to components changed elsewhere.
             has_ref = lambda v: '"$ref":' in token(v)
-            if (k in a) != (k in b) or a.get(k) != b.get(k) or has_ref(a.get(k)) or has_ref(b.get(k)):
+            if (k in a) != (k in b) or enum_key(a.get(k)) != enum_key(b.get(k)) or has_ref(a.get(k)) or has_ref(b.get(k)):
                 self.add("review", "schema.keyword", ptr(loc, k), f"Check {k}: this keyword is not interpreted.")
         def types(schema, side):
             t = schema.get("type")
