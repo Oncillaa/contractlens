@@ -1,0 +1,13 @@
+ContractLens  |  2 breaking · 1 review · 0 info
+
+[BREAKING] GET /items  (schema.bound)
+  maximum: 100 → 50.
+  /paths/~1items/get/parameters/query/limit/schema/maximum
+
+[BREAKING] GET /items  (schema.enum)
+  Allowed values changed: ["ready","waiting"] → ["ready","waiting","archived"].
+  /paths/~1items/get/responses/200/content/application~1json/schema/items/properties/state/enum
+
+[REVIEW] GET /items  (response.status)
+  Documented status '429' added; check client handling.
+  /paths/~1items/get/responses/429
