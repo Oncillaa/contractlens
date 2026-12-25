@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import unicodedata
 
+from .html_report import render_html
 from . import __version__, compare, InputError
 
 MAX_SIZE = 8 * 1024 * 1024
@@ -72,7 +73,7 @@ def main(argv=None):
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("before")
     p.add_argument("after")
-    p.add_argument("--format", choices=("text", "json"), default="text")
+    p.add_argument("--format", choices=("text", "json", "html"), default="text")
     p.add_argument("--fail-on", choices=("breaking", "review", "never"), default="breaking",
                    help="review also fails on breaking findings (default: breaking)")
     args = p.parse_args(argv)
@@ -81,7 +82,7 @@ def main(argv=None):
     except (ValueError, RecursionError) as e:
         print(f"contractlens: {clean(e)}", file=sys.stderr)
         return 2
-    print(json.dumps(report, indent=2, ensure_ascii=True) if args.format == "json" else render(report))
+    print(json.dumps(report, indent=2, ensure_ascii=True) if args.format == "json" else render_html(report) if args.format == "html" else render(report))
     counts = report["summary"]
     return int(args.fail_on != "never" and (counts["breaking"] > 0 or (args.fail_on == "review" and counts["review"] > 0)))
 

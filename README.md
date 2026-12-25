@@ -1,6 +1,20 @@
+![Oncilla Midnight • contractlens](docs/header.svg)
+
 # ContractLens
 
 **Catch client-facing API changes before a release.** Compare two local OpenAPI contracts and see which old requests may stop working, which responses old clients may not understand, and what needs human review. Python 3.10+; zero runtime dependencies. [По-русски →](README.ru.md)
+
+## Visual report
+
+![Real desktop screenshot of the bundled synthetic example](docs/screenshot.png)
+
+Generate a standalone HTML file and open it in your browser:
+
+```sh
+python -m contractlens examples/catalog-v1.json examples/catalog-v2.json --format html --fail-on never > report.html
+```
+
+Filter findings by severity, search rules/names/paths, and review the exact counts even offline. The HTML report uses the same analysis and exit thresholds as the terminal and JSON output; it contains no external assets, analytics or remote requests. [Download the included sample HTML](examples/report.html) and open it locally, or view the [mobile screenshot](docs/screenshot-mobile.png). All screenshots are from the actual generated report using bundled fictional inputs. Review real input-derived report content before sharing.
 
 ## Try it in 20 seconds
 
