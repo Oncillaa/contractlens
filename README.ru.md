@@ -1,5 +1,7 @@
 ![Oncilla Midnight • contractlens](docs/header.svg)
 
+**[Интерактивный демонстрационный отчёт](https://oncillaa.github.io/contractlens/index.html)** · **[Скачать релиз v0.2.0](https://github.com/Oncillaa/contractlens/releases/tag/v0.2.0)** · [Автоматические тесты](https://github.com/Oncillaa/contractlens/actions/workflows/test.yml)
+
 # ContractLens
 
 **Два JSON-файла на входе, список рисков для старого клиента на выходе.** Маршрут может не измениться, а старая версия приложения уже перестанет работать: сервер снизил допустимый лимит или начал присылать новое значение статуса. ContractLens подсвечивает такие изменения локально, без ключей и HTTP-запросов. [English →](README.md)

@@ -1,5 +1,7 @@
 ![Oncilla Midnight • contractlens](docs/header.svg)
 
+**[Interactive sample report](https://oncillaa.github.io/contractlens/index.html)** · **[Download release v0.2.0](https://github.com/Oncillaa/contractlens/releases/tag/v0.2.0)** · [CI tests](https://github.com/Oncillaa/contractlens/actions/workflows/test.yml)
+
 # ContractLens
 
 **Catch client-facing API changes before a release.** Compare two local OpenAPI contracts and see which old requests may stop working, which responses old clients may not understand, and what needs human review. Python 3.10+; zero runtime dependencies. [По-русски →](README.ru.md)
