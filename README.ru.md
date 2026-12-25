@@ -1,4 +1,4 @@
-![Oncilla Midnight • contractlens](docs/header.svg)
+![ContractLens — Oncilla Digital Archive, illustrative cover](docs/brand/cover.jpg)
 
 **[Интерактивный демонстрационный отчёт](https://oncillaa.github.io/contractlens/index.html)** · **[Скачать релиз v0.2.0](https://github.com/Oncillaa/contractlens/releases/tag/v0.2.0)** · [Автоматические тесты](https://github.com/Oncillaa/contractlens/actions/workflows/test.yml)
 
