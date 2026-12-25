@@ -4,6 +4,8 @@
 
 **Catch client-facing API changes before a release.** Compare two local OpenAPI contracts and see which old requests may stop working, which responses old clients may not understand, and what needs human review. Python 3.10+; zero runtime dependencies. [По-русски →](README.ru.md)
 
+[Portable startup instructions (Windows/Linux)](START-HERE.md)
+
 ## Visual report
 
 ![Real desktop screenshot of the bundled synthetic example](docs/screenshot.png)
