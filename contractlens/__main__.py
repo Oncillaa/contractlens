@@ -68,7 +68,17 @@ def render(report):
     return "\n".join(lines)
 
 
+def _configure_output():
+    """Use UTF-8 for pipes and files, without changing an interactive console."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        isatty = getattr(stream, "isatty", None)
+        if callable(reconfigure) and callable(isatty) and not isatty():
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
 def main(argv=None):
+    _configure_output()
     p = argparse.ArgumentParser(description="Review two local OpenAPI 3.0/3.1 JSON contracts from an old client's perspective.")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("before")

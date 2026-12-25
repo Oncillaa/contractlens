@@ -1,11 +1,14 @@
+import contextlib
+import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from contractlens.__main__ import load, MAX_SIZE
+from contractlens.__main__ import load, main, MAX_SIZE
 from contractlens import InputError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +26,24 @@ class Cli(unittest.TestCase):
         self.assertEqual(r.returncode,1)
         self.assertEqual(r.stdout,(ROOT/"examples/report.txt").read_text(encoding="utf-8"))
 
+    def test_utf8_redirected_even_with_cp1252(self):
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        cmd = [sys.executable, "-m", "contractlens", A, B]
+        result = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout.decode("utf-8").splitlines(), (ROOT/"examples/report.txt").read_text(encoding="utf-8").splitlines())
+        self.assertIn("→".encode("utf-8"), result.stdout)
+        error = subprocess.run([*cmd, "--unknown-猫"], cwd=ROOT, env=env, capture_output=True)
+        self.assertEqual(error.returncode, 2)
+        self.assertIn("猫", error.stderr.decode("utf-8"))
+
+    def test_stringio_streams_supported(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(main([A, B]), 1)
+        self.assertIn("→", out.getvalue())
+        self.assertEqual(err.getvalue(), "")
+
     def test_valid_json_no_gate(self):
         r=run(A,B,"--format","json","--fail-on","never")
         self.assertEqual(r.returncode,0)
@@ -36,9 +57,9 @@ class Cli(unittest.TestCase):
         self.assertIn("not a compatibility proof",r.stdout)
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/"other.json"
-            d=json.loads(Path(A).read_text())
+            d=json.loads(Path(A).read_text(encoding="utf-8"))
             d["paths"]["/items"]["get"]["responses"]["429"]={"description":"Rate limit"}
-            p.write_text(json.dumps(d))
+            p.write_text(json.dumps(d), encoding="utf-8")
             self.assertEqual(run(A,p).returncode,0)
             self.assertEqual(run(A,p,"--fail-on","review").returncode,1)
 
@@ -52,7 +73,7 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             bad=Path(td)/"bad.json"
             for data in ['{','{"paths":{},"paths":{}}','{"n":1e9999}','{"n":NaN}']:
-                bad.write_text(data)
+                bad.write_text(data, encoding="utf-8")
                 r=run(A,bad)
                 self.assertEqual(r.returncode,2)
                 self.assertNotIn("Traceback",r.stderr)
@@ -62,8 +83,8 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             good = Path(td)/"good.json"
             bad = Path(td)/"bad.json"
-            good.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.1}')
-            bad.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.10000000000000001}')
+            good.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.1}', encoding="utf-8")
+            bad.write_text('{"openapi":"3.1.0","paths":{},"x-number":0.10000000000000001}', encoding="utf-8")
             self.assertEqual(run(good, good).returncode, 0)
             result = run(good, bad)
             self.assertEqual(result.returncode, 2)
@@ -75,13 +96,13 @@ class Cli(unittest.TestCase):
             a = Path(td)/"before.json"
             b = Path(td)/"after.json"
             template = '{"openapi":"3.1.0","paths":{"/x":{"post":{"requestBody":{"content":{"application/json":{"schema":{"maximum":NUMBER}}}},"responses":{"200":{"description":"ok"}}}}}}'
-            a.write_text(template.replace('NUMBER','1e23'))
-            b.write_text(template.replace('NUMBER','99999999999999991611392'))
+            a.write_text(template.replace('NUMBER','1e23'), encoding="utf-8")
+            b.write_text(template.replace('NUMBER','99999999999999991611392'), encoding="utf-8")
             self.assertEqual(run(a,b).returncode,1)
-            b.write_text(template.replace('NUMBER','100000000000000000000000'))
+            b.write_text(template.replace('NUMBER','100000000000000000000000'), encoding="utf-8")
             self.assertEqual(run(a,b).returncode,0)
-            a.write_text(template.replace('NUMBER','9007199254740993.0'))
-            b.write_text(template.replace('NUMBER','9007199254740992.0'))
+            a.write_text(template.replace('NUMBER','9007199254740993.0'), encoding="utf-8")
+            b.write_text(template.replace('NUMBER','9007199254740992.0'), encoding="utf-8")
             self.assertEqual(run(a,b).returncode,1)
 
     def test_byte_budget(self):
